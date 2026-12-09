@@ -1,0 +1,55 @@
+## 1. Address fields
+
+32-bit byte addresses, 16 KB cache, 32-byte blocks. Find tag, index and offset bits for direct mapped, 4-way and fully associative.
+
+<Solution>
+
+Lines = 16384 / 32 = 512. Offset = 5.
+
+- Direct: index = log₂512 = 9, tag = 32 − 9 − 5 = **18 | 9 | 5**.
+- 4-way: sets = 128, index 7, tag **20 | 7 | 5**.
+- Fully associative: no index, tag **27 | 5**.
+
+</Solution>
+
+## 2. Which line?
+
+A direct-mapped cache has 8 lines of 1 word. Which line does each word address go to, and what's the tag: 3, 11, 19, 8?
+
+<Solution>Line = address mod 8, tag = address div 8. 3 → line 3 tag 0; 11 → line 3 tag 1; 19 → line 3 tag 2; 8 → line 0 tag 1. Three addresses fight over line 3.</Solution>
+
+## 3. Trace a direct-mapped cache
+
+4 lines, 1-word blocks, word addresses: 0, 8, 0, 6, 8.
+
+<Solution>Lines: 0 → line 0 (miss, compulsory); 8 → line 0 (miss, evicts 0); 0 → line 0 (miss, conflict, evicts 8); 6 → line 2 (miss); 8 → line 0 (miss, conflict). **5 misses, 0 hits.** A 2-way cache of the same size would hit on the second 0 and the second 8.</Solution>
+
+## 4. Trace a 2-way set-associative cache (LRU)
+
+Same size (4 lines = 2 sets × 2 ways), addresses 0, 8, 0, 6, 8.
+
+<Solution>Set = address mod 2. 0 → set 0 miss; 8 → set 0 miss (both ways full: 0, 8); 0 → **hit**; 6 → set 0 miss, evicts LRU = 8; 8 → set 0 miss, evicts LRU = 0. **4 misses, 1 hit.** (Fully associative LRU: 3 misses, 2 hits.)</Solution>
+
+## 5. AMAT
+
+L1: 1 ns hit, 10% miss. L2: 10 ns hit, 20% local miss. Memory: 100 ns. What's the AMAT? What if there were no L2?
+
+<Solution>With L2: 1 + 0.1 × (10 + 0.2 × 100) = 1 + 0.1 × 30 = **4 ns**. Without: 1 + 0.1 × 100 = **11 ns**.</Solution>
+
+## 6. Classify the miss
+
+(a) First time a program touches an array. (b) A loop over a 1 MB array in a 64 KB cache, second pass. (c) Two arrays whose elements map to the same lines of a direct-mapped cache that is otherwise mostly empty.
+
+<Solution>(a) compulsory. (b) capacity. (c) conflict.</Solution>
+
+## 7. Write policies
+
+Why does write-through usually need a write buffer, and what does the dirty bit do in write-back?
+
+<Solution>Write-through sends every store to slow memory; the buffer lets the CPU continue while writes drain. In write-back, the dirty bit records that a line was changed, so only dirty lines are written to memory when evicted.</Solution>
+
+## 8. Block size
+
+What happens to the miss rate as block size grows, and why does it eventually get worse?
+
+<Solution>Larger blocks exploit spatial locality, so the miss rate first falls. But for a fixed cache size there are fewer blocks, so blocks are evicted before they're reused (more conflict/capacity misses), and each miss costs more to fetch.</Solution>

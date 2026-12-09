@@ -1,0 +1,80 @@
+## 1. Single-cycle vs pipelined
+
+Using the latencies 200/100/200/200/100 ps, how long do 1,000,000 instructions take single-cycle and pipelined (ignore hazards)? What's the speedup?
+
+<Solution>Single-cycle: 10⁶ × 800 ps = 800 µs. Pipelined: clock 200 ps; (10⁶ + 4) × 200 ps ≈ 200 µs. Speedup ≈ **4×** (not 5, because the stages aren't balanced: the clock is set by the slowest stage).</Solution>
+
+## 2. Control signals
+
+Give RegWrite, ALUSrc, MemRead, MemWrite, MemtoReg, Branch and ALUOp for `ld`, `sd`, `add` and `beq`.
+
+<Solution>
+
+| | RegWrite | ALUSrc | MemRead | MemWrite | MemtoReg | Branch | ALUOp |
+|---|---|---|---|---|---|---|---|
+| add | 1 | 0 (reg) | 0 | 0 | 0 (ALU) | 0 | 10 |
+| ld | 1 | 1 (imm) | 1 | 0 | 1 (mem) | 0 | 00 |
+| sd | 0 | 1 | 0 | 1 | X | 0 | 00 |
+| beq | 0 | 0 | 0 | 0 | X | 1 | 01 |
+
+</Solution>
+
+## 3. Find the hazards
+
+```asm
+lw  x8, 4(x4)
+sw  x5, 0(x8)
+lw  x6, 4(x2)
+sub x7, x6, x4
+sw  x6, 0(x7)
+```
+
+How many cycles without forwarding? With forwarding?
+
+<Solution>Dependences: x8 (lw → sw, load-use), x6 (lw → sub, load-use), x7 (sub → sw). Without forwarding each costs 2 stalls: 9 + 6 = **15**. With forwarding, only the two load-use cases stall (1 each): 9 + 2 = **11**. The sub → sw dependence is covered by forwarding.</Solution>
+
+## 4. Reorder to avoid stalls
+
+```asm
+ld  x1, 0(x31)
+ld  x2, 8(x31)
+add x3, x1, x2
+sd  x3, 24(x31)
+ld  x4, 16(x31)
+add x5, x1, x4
+sd  x5, 32(x31)
+```
+
+<Solution>Move `ld x4` up to just after `ld x2`. Then neither `add` directly follows the load it needs: 13 → **11** cycles.</Solution>
+
+## 5. Forwarding unit
+
+For `add x1, x2, x3` followed immediately by `sub x4, x1, x5`, which forwarding condition fires and what is ForwardA?
+
+<Solution>EX hazard: EX/MEM.RegWrite = 1, EX/MEM.rd = 1 ≠ 0, EX/MEM.rd = ID/EX.rs1 = 1. **ForwardA = 10** (take the ALU result from EX/MEM).</Solution>
+
+## 6. Branch penalty
+
+```asm
+add  x1, x2, x3
+beq  x1, x4, L1
+add  x5, x6, x7
+sub  x8, x9, x10
+L1: addi x11, x11, 1
+```
+
+If the branch is predicted not taken but is actually taken and resolves in EX, how many instructions are flushed? If it resolves in ID?
+
+<Solution>Resolving in EX: the two instructions fetched after beq (`add x5`, `sub x8`) are flushed: **2-cycle penalty**. Resolving in ID: only `add x5` is flushed: **1 cycle** (but beq needs x1 in ID, which may itself need a stall or forwarding into ID).</Solution>
+
+## 7. Predictors
+
+A loop runs 10 iterations and is entered 5 times. How many mispredictions does a 1-bit predictor make? A 2-bit predictor (starting strongly taken)?
+
+<Solution>1-bit: 1 on the first exit, then 2 per later entry (re-entry + exit): 1 + 4 × 2 = **9**. 2-bit: 1 per exit: **5**.</Solution>
+
+## 8. CPI with branches
+
+Base CPI 1, 25% branches, 2-cycle penalty, 80% prediction accuracy.
+
+<Solution>CPI = 1 + 0.25 × 0.2 × 2 = **1.1**. Always stalling: 1 + 0.25 × 2 = 1.5.</Solution>

@@ -1,0 +1,25 @@
+## 1. Architecture or organization?
+
+Classify each: (a) the number of registers, (b) the cache size, (c) the pipeline depth, (d) the addressing modes, (e) whether multiply is done by a dedicated unit.
+
+<Hint>Would a programmer writing assembly need to know it to write a correct program?</Hint>
+<Solution>(a) architecture, (b) organization, (c) organization, (d) architecture, (e) organization. A programmer can see that `mul` exists (architecture), but not how the hardware does it.</Solution>
+
+## 2. Clock period
+
+A processor runs at 2.5 GHz. What is its clock period? How many cycles fit in 1 µs?
+
+<Hint>Period = 1 / frequency.</Hint>
+<Solution>1 / 2.5×10⁹ = 0.4 ns. In 1 µs: 10⁻⁶ / 0.4×10⁻⁹ = 2,500 cycles.</Solution>
+
+## 3. Which great idea?
+
+Name the great idea behind each: (a) a cache, (b) a branch predictor, (c) RAID, (d) using a fast adder for the most frequent instruction, (e) splitting an instruction into 5 overlapping stages.
+
+<Solution>(a) hierarchy of memories, (b) performance via prediction, (c) dependability via redundancy, (d) make the common case fast, (e) performance via pipelining.</Solution>
+
+## 4. Walls
+
+Why did single-core clock frequency stop rising, and what did designers do instead?
+
+<Solution>The **power wall**: power (and heat) grows with clock frequency, and chips reached the limit of what can be cooled. Designers turned extra transistors into parallelism (multicore, multiple issue) instead of higher clock rates.</Solution>

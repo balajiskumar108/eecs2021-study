@@ -1,0 +1,23 @@
+## Unit 7 · Datapath and pipelining
+
+**Single cycle:** clock = slowest instruction. ld = 200+100+200+200+100 = **800 ps**; sd 700; R 600; beq 500.
+
+**Control:** RegWrite · ALUSrc (0 reg / 1 imm) · MemRead · MemWrite · MemtoReg (0 ALU / 1 mem) · Branch · ALUOp (00 add: ld/sd · 01 sub: beq · 10 funct: R).
+
+**Stages:** IF → ID → EX → MEM → WB. Registers IF/ID, ID/EX, EX/MEM, MEM/WB.
+
+**Cycles** = n + k − 1 (+ stalls). Ideal speedup ≈ k (if balanced). Latency unchanged; throughput up.
+
+**Hazards:** structural (split I/D memory) · data RAW (forward / stall / reorder) · control (stall / early resolve / predict + flush).
+
+| Dependency | No forwarding | Forwarding |
+|---|---|---|
+| ALU → next instr | 2 stalls | 0 |
+| load → next instr | 2 stalls | **1 stall** |
+| producer 2 back | 1 stall | 0 |
+
+**Forward:** EX hazard EX/MEM.rd = ID/EX.rs → 10 · MEM hazard MEM/WB.rd = ID/EX.rs (and not EX) → 01 · rd ≠ 0 and RegWrite.
+
+**Branch penalty:** resolve in EX = 2, in ID = 1. **1-bit BHT** 2 misses/loop; **2-bit** 1 miss/loop. BTB caches targets.
+
+**CPI** = base + br% × miss% × penalty. **Multiple issue** → CPI below 1. **Amdahl** limits parallel speedup.

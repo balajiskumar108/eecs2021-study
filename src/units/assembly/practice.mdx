@@ -1,0 +1,111 @@
+## 1. Encode `lh x5, 2(x10)` and `lb x5, 8(x10)`
+
+<Hint>I-type: imm[11:0] · rs1 · funct3 · rd · 0000011. funct3: lb 000, lh 001, lw 010.</Hint>
+<Solution>
+
+`lh x5, 2(x10)`: `000000000010 01010 001 00101 0000011` = **0x00251283**
+
+`lb x5, 8(x10)`: `000000001000 01010 000 00101 0000011` = **0x00850283**
+
+</Solution>
+
+## 2. Encode `sub x19, x20, x21`
+
+<Solution>funct7 `0100000`, rs2 `10101`, rs1 `10100`, funct3 `000`, rd `10011`, opcode `0110011` → `0100 0001 0101 1010 0000 1001 1011 0011` = **0x415A09B3**.</Solution>
+
+## 3. Decode `0xFE010113`
+
+<Hint>Look at the low 7 bits first: they are the opcode.</Hint>
+<Solution>Opcode `0010011` (OP-IMM), funct3 `000` → `addi`. rd = 2, rs1 = 2, imm = `111111110000` = −16. So **`addi sp, sp, -16`**: the start of a procedure making room on the stack.</Solution>
+
+## 4. Translate to RISC-V
+
+`f = (g + h) - (i + j);` with f..j in x19..x23.
+
+<Solution>
+
+```asm
+add x5, x20, x21   # g + h
+add x6, x22, x23   # i + j
+sub x19, x5, x6
+```
+
+</Solution>
+
+## 5. Array loop
+
+Sum the 10 words of array A (base in x10) into x5.
+
+<Solution>
+
+```asm
+      li   x5, 0          # sum
+      li   x6, 0          # i
+      li   x7, 10
+loop: bge  x6, x7, done
+      slli x28, x6, 2     # i * 4
+      add  x28, x10, x28
+      lw   x29, 0(x28)
+      add  x5, x5, x29
+      addi x6, x6, 1
+      j    loop
+done:
+```
+
+</Solution>
+
+## 6. Large constant
+
+Load 0x12345FFF into x5 using `lui` and `addi`.
+
+<Hint>The low 12 bits 0xFFF are −1 once `addi` sign-extends them.</Hint>
+<Solution>`lui x5, 0x12346` then `addi x5, x5, -1`. Because `addi` adds −1, the upper part must be one more than 0x12345.</Solution>
+
+## 7. Multiply by a constant without `mul`
+
+Compute x12 = x11 × 10.
+
+<Solution>
+
+```asm
+slli x12, x11, 3     # x11 * 8
+slli x13, x11, 1     # x11 * 2
+add  x12, x12, x13   # * 10
+```
+
+</Solution>
+
+## 8. Branch reach
+
+Why can a B-type branch reach ±4 KB with only a 12-bit stored immediate? And why is a J-type reach ±1 MB?
+
+<Solution>The offset is in units of 2 bytes (bit 0 is always 0 and not stored), so 12 stored bits give a 13-bit signed offset: −4096 … 4094 bytes. J-type stores 20 bits → 21-bit offset → ±1 MB. (The slide's “±2 MB” is wrong.)</Solution>
+
+## 9. A leaf procedure
+
+Write `leaf(g, h, i, j)` returning (g + h) − (i + j), using s0 and s1 as the callee must preserve them.
+
+<Solution>
+
+```asm
+leaf: addi sp, sp, -8
+      sw   s0, 4(sp)
+      sw   s1, 0(sp)
+      add  s0, a0, a1
+      add  s1, a2, a3
+      sub  a0, s0, s1
+      lw   s1, 0(sp)
+      lw   s0, 4(sp)
+      addi sp, sp, 8
+      ret
+```
+
+(Using t-registers instead would avoid the saves entirely.)
+
+</Solution>
+
+## 10. Little-endian
+
+The word 0x12345678 is stored at address 100. Which byte is at address 100? At 103?
+
+<Solution>Little-endian puts the least significant byte first: address 100 holds **0x78**, 101 0x56, 102 0x34, 103 **0x12**.</Solution>

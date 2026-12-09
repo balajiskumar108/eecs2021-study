@@ -1,0 +1,65 @@
+## Two kinds of “fast”
+
+- **Response time (execution time)**: how long one task takes.
+- **Throughput**: tasks finished per unit time.
+
+Faster processors improve both; adding processors improves throughput. We use **CPU time** (time the CPU spends on *this* program, not waiting for I/O) unless told otherwise.
+
+## Performance and relative performance
+
+$$
+\text{Performance} = \frac{1}{\text{Execution time}} \qquad
+\frac{\text{Perf}_X}{\text{Perf}_Y} = \frac{\text{Time}_Y}{\text{Time}_X} = n
+$$
+
+"X is *n* times faster than Y" when *n* > 1.
+
+## The performance equation
+
+$$
+\text{CPU time} = \text{CPU clock cycles} \times \text{Clock period} = \frac{\text{CPU clock cycles}}{\text{Clock rate}}
+$$
+
+$$
+\text{CPU clock cycles} = \text{IC} \times \text{CPI}
+\quad\Rightarrow\quad
+\text{CPU time} = \frac{\text{IC} \times \text{CPI}}{\text{Clock rate}}
+$$
+
+| Factor | Set by |
+|---|---|
+| Instruction count (IC) | Program, compiler, ISA |
+| CPI (cycles per instruction) | CPU hardware (organization), also the mix |
+| Clock rate / period | Hardware technology and organization |
+
+<Callout kind="warn">No single factor tells you performance. A faster clock can lose if it needs more cycles: 4 GHz with 3M cycles takes 0.75 ms, 2 GHz with 2M cycles takes 1 ms, so the faster clock wins here, but only by 1.33×, not 2×.</Callout>
+
+## Average CPI
+
+When instruction classes take different numbers of cycles:
+
+$$
+\text{Clock cycles} = \sum_i \text{CPI}_i \times \text{IC}_i
+\qquad
+\text{CPI}_{avg} = \sum_i \text{CPI}_i \times \frac{\text{IC}_i}{\text{IC}_{total}}
+$$
+
+70% of instructions at CPI 1 and 30% at CPI 3 → CPI = 0.7 + 0.9 = **1.6**.
+
+## Worked examples from the slides
+
+**Designing computer B.** A runs in 10 s at 2 GHz. B should take 6 s but needs 1.2× the cycles. Cycles(A) = 10 × 2×10⁹ = 20×10⁹. Clock(B) = 1.2 × 20×10⁹ / 6 s = **4 GHz**.
+
+**Same ISA, two machines.** A: 250 ps, CPI 2.0. B: 500 ps, CPI 1.2. Time per instruction: A = 500 ps, B = 600 ps, so **A is 1.2× faster**.
+
+**Two code sequences** (classes A, B, C with CPI 1, 2, 3). Sequence 1: counts 2, 1, 2 → 10 cycles, 5 instructions, CPI 2.0. Sequence 2: counts 4, 1, 1 → 9 cycles, 6 instructions, CPI 1.5. Sequence 2 has *more* instructions but is *faster*.
+
+## Amdahl's Law (from Unit 7)
+
+Speeding up part of a program helps only that part:
+
+$$
+\text{Speedup} = \frac{1}{(1 - p) + \dfrac{p}{n}}
+$$
+
+With p = 0.7: 4 processors → 2.11×, 8 → 2.58×, never more than 1/(1 − 0.7) = 3.33×. **Make the common case fast.**

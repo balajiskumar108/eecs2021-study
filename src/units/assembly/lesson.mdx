@@ -1,0 +1,121 @@
+## ISA, RISC and CISC
+
+The **ISA** is the vocabulary of the machine. **CISC** (x86): many complex, variable-length instructions. **RISC** (RISC-V, ARM): few simple fixed-length instructions, load/store architecture, many registers. RISC-V is open, clean and designed for pipelining.
+
+Design principles from the slides: **simplicity favours regularity** (all instructions 32 bits, register fields in the same place), **smaller is faster** (32 registers, not more), **good design demands good compromises** (several formats, but similar).
+
+## Registers
+
+32 registers `x0`–`x31`. `x0` is always 0. ABI names worth knowing:
+
+| Register | Name | Use |
+|---|---|---|
+| x0 | zero | constant 0 |
+| x1 | ra | return address |
+| x2 | sp | stack pointer |
+| x5–x7, x28–x31 | t0–t6 | temporaries (caller-saved) |
+| x8–x9, x18–x27 | s0–s11 | saved (callee-saved) |
+| x10–x17 | a0–a7 | arguments and return values; a7 = ecall code |
+
+## The six formats
+
+All base instructions are 32 bits. Bits 31 → 0:
+
+| Type | Layout | Used for |
+|---|---|---|
+| **R** | funct7 · rs2 · rs1 · funct3 · rd · opcode | `add sub and or xor sll srl sra slt` |
+| **I** | imm[11:0] · rs1 · funct3 · rd · opcode | `addi andi …`, loads `lw lh lb ld`, `jalr`, shifts (`slli`: funct7 + 5-bit shamt) |
+| **S** | imm[11:5] · rs2 · rs1 · funct3 · imm[4:0] · opcode | stores `sw sh sb sd` |
+| **B** | imm[12\|10:5] · rs2 · rs1 · funct3 · imm[4:1\|11] · opcode | branches `beq bne blt bge` |
+| **U** | imm[31:12] · rd · opcode | `lui`, `auipc` |
+| **J** | imm[20\|10:1\|11\|19:12] · rd · opcode | `jal` |
+
+Field widths: opcode 7, rd/rs1/rs2 5 (32 registers), funct3 3, funct7 7, I/S immediates 12.
+
+<Callout kind="key">The S format splits its immediate so that rs1 and rs2 stay in the **same bit positions** as in R-type. That regularity is what lets the hardware read registers before it even knows the instruction type.</Callout>
+
+**Worked encoding**, `add x9, x20, x21`: funct7 `0000000`, rs2 = 21 `10101`, rs1 = 20 `10100`, funct3 `000`, rd = 9 `01001`, opcode `0110011` → `0x015A04B3`. `add` and `sub` differ only in funct7 (`0000000` vs `0100000`).
+
+## Memory, loads and stores
+
+- Memory is **byte addressed**; a word is 4 bytes (a doubleword 8). Word *i* of an array is at `base + 4i`.
+- RISC-V is **little-endian**: the least significant byte is at the lowest address.
+- `lw x5, 8(x10)` loads the word at address x10 + 8. `sw x5, 8(x10)` stores x5 there. Offsets are 12-bit signed, sign-extended.
+- `lb`/`lh` sign-extend; `lbu`/`lhu` zero-extend.
+
+**C to assembly**, `A[i] = A[i] + 1` with i in x6 and &A in x10:
+
+```asm
+slli x5, x6, 2      # x5 = i * 4  (byte offset)
+add  x5, x10, x5    # x5 = &A[i]
+lw   x7, 0(x5)
+addi x7, x7, 1
+sw   x7, 0(x5)
+```
+
+## Logical ops, shifts and constants
+
+- `and or xor` (and `andi ori xori`). **NOT** is `xori rd, rs, -1`.
+- `slli` by *i* multiplies by $2^i$; `srli` is unsigned divide by $2^i$; `srai` keeps the sign.
+- Small constants: `addi rd, x0, imm` (−2048…2047). Large constants: `lui` loads the upper 20 bits (× 4096), then `addi` adds the low 12. `li x5, 4098` = `lui x5, 1` + `addi x5, x5, 2`.
+
+<Callout kind="warn">Because `addi` sign-extends, if bit 11 of the low part is 1 you must add 1 to the `lui` value.</Callout>
+
+## Branches and jumps
+
+- `beq bne blt bge bltu bgeu rs1, rs2, label`. B-type offsets are **PC-relative**, in multiples of 2 (bit 0 implicit, never stored) so the reach is ±4 KB.
+- `jal rd, label` saves PC + 4 in rd and jumps PC-relative (±1 MB). `j label` = `jal x0, label`.
+- `jalr rd, off(rs1)` jumps to rs1 + off: used for returns and, with `lui`/`auipc`, far jumps.
+- `if/else` and loops compile to a conditional branch around a block plus a `j` back.
+
+## Procedures and the stack
+
+1. Caller puts arguments in `a0–a7`, calls `jal ra, func`.
+2. Callee saves any `s` registers it uses (and `ra` if it calls others) on the stack: `addi sp, sp, -16` then `sw`.
+3. Result goes in `a0`; restore saved registers, `addi sp, sp, 16`; return with `ret` (= `jalr x0, 0(ra)`).
+
+The stack grows **down** (toward lower addresses). A **leaf** procedure calls nobody and may not need the stack at all; a **non-leaf** must save `ra`.
+
+## Complete programs (Part 2)
+
+A program has three levels: **instructions** (the CPU runs them), **directives** (only the assembler sees them: `.data`, `.text`, `.word`, `.asciz`, `.globl`, `.equ`), and **environment calls** (`ecall`, handled by the environment).
+
+| a7 | ecall | Arguments |
+|---|---|---|
+| 1 | print integer | a0 = value |
+| 4 | print string | a0 = address of string |
+| 5 | read integer | result in a0 |
+| 10 | exit | |
+
+```asm
+.data
+prompt: .asciz "Enter n (0 to quit): "
+.text
+loop:
+  la   a0, prompt
+  li   a7, 4
+  ecall          # print prompt
+  li   a7, 5
+  ecall          # read int → a0
+  beq  a0, x0, done
+  mul  a0, a0, a0
+  li   a7, 1
+  ecall          # print n²
+  j    loop
+done:
+  li   a7, 10
+  ecall
+```
+
+## The toolchain
+
+Compiler → assembly → **assembler** → object file → **linker** (joins object files and libraries, fixes addresses) → executable → **loader** (copies it into memory, sets up the stack and registers, jumps to the start).
+
+## Addressing modes
+
+| Mode | Example |
+|---|---|
+| Immediate | `addi x5, x6, 10` |
+| Register | `add x5, x6, x7` |
+| Base + displacement | `lw x5, 8(x10)` |
+| PC-relative | `beq x5, x6, L`, `jal L` |

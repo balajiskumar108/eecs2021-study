@@ -1,0 +1,35 @@
+## 1. Clock period
+
+What is the clock period at 160 MHz? At 80 MHz?
+
+<Solution>1 / 160×10⁶ = **6.25 ns**. 1 / 80×10⁶ = **12.5 ns**.</Solution>
+
+## 2. CPU time on the board
+
+A routine executes 2,000,000 instructions with an average CPI of 1.25 at 160 MHz. How long does it take?
+
+<Solution>2×10⁶ × 1.25 × 6.25 ns = **15.6 ms**.</Solution>
+
+## 3. Cache fields
+
+Split address 0x42001234 for the ESP32-C3 cache (32-bit addresses, 21 | 6 | 5).
+
+<Solution>Offset = low 5 bits = 0x14 = **20**. Set = bits 10:5 = (0x42001234 >> 5) & 63 = **17**. Tag = address >> 11 = **0x84002**.</Solution>
+
+## 4. No FPU
+
+The ESP32-C3 has no floating-point unit. What does that mean for a C program using `float`?
+
+<Solution>The compiler replaces each FP operation with calls to software routines that do the align / add / normalize / round steps with integer instructions. It works, but each FP operation takes many integer instructions, so IC and CPU time go up a lot.</Solution>
+
+## 5. 64-bit to 32-bit
+
+A lab A–D program walks an array of `long` with `ld x5, 0(x10)` and `addi x10, x10, 8`. How would you rewrite it for 32-bit `int`s on the board?
+
+<Solution>`lw x5, 0(x10)` and `addi x10, x10, 4`. Elements are 4 bytes instead of 8.</Solution>
+
+## 6. Why 16-bit instructions?
+
+What does the C extension buy an embedded chip, and what does it cost?
+
+<Solution>Smaller code (common instructions in 16 bits), so more of the program fits in flash and the 16 KB cache, which means fewer misses. The cost is more complex fetch/decode (instructions can start on 2-byte boundaries), which is part of why branch offsets have a 2-byte granularity.</Solution>

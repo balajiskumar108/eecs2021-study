@@ -1,0 +1,76 @@
+## From switches to gates
+
+Transistors act as switches; switches in series make AND, in parallel make OR. Gates are the building blocks:
+
+| Gate | Expression | Output is 1 when |
+|---|---|---|
+| NOT | $X'$ | X = 0 |
+| AND | $XY$ | all inputs 1 |
+| OR | $X + Y$ | any input 1 |
+| NAND / NOR | $(XY)'$ / $(X+Y)'$ | inverse of AND / OR (each alone is universal) |
+| XOR | $X \oplus Y$ | inputs differ (odd number of 1s) |
+| XNOR | $(X \oplus Y)'$ | inputs equal |
+
+A **timing diagram** shows each signal over time; real gates add a small propagation delay.
+
+## Boolean algebra
+
+| Law | AND form | OR form |
+|---|---|---|
+| Identity | $X \cdot 1 = X$ | $X + 0 = X$ |
+| Null | $X \cdot 0 = 0$ | $X + 1 = 1$ |
+| Idempotent | $XX = X$ | $X + X = X$ |
+| Complement | $XX' = 0$ | $X + X' = 1$ |
+| De Morgan | $(XY)' = X' + Y'$ | $(X+Y)' = X'Y'$ |
+| Absorption | $X(X+Y) = X$ | $X + XY = X$ |
+| Uniting | $(X+Y)(X+Y') = X$ | $XY + XY' = X$ |
+| Consensus | | $XY + X'Z + YZ = XY + X'Z$ |
+
+**Duality**: swap AND ↔ OR and 0 ↔ 1 and a true identity stays true.
+
+Proof of absorption: $X + XY = X(1 + Y) = X \cdot 1 = X$.
+
+## Design flow
+
+Specification → truth table → Boolean expression (sum of products: one AND term per row where the output is 1) → simplify → logic diagram → verify (simulate / timing diagram).
+
+## Combinational building blocks
+
+**Full adder** (1 bit, with carry):
+
+$$
+S = A \oplus B \oplus C_{in} \qquad C_{out} = AB + C_{in}(A \oplus B)
+$$
+
+Chain n full adders to get an **n-bit ripple-carry adder**: each carry ripples into the next bit, so delay grows with n.
+
+**Adder/subtractor**: feed each B bit through an XOR with a SUB control signal, and use SUB as the first carry-in. SUB = 1 inverts B and adds 1, which is $A + (-B)$ in 2's complement (Unit 2 in hardware). **Overflow** = carry into the sign bit XOR carry out of it.
+
+**Decoder**: n inputs → $2^n$ outputs, exactly one is 1 (selects a register or memory row).
+
+**Multiplexer (mux)**: $2^s$ data inputs, $s$ select bits, one output. A 2-to-1 mux: $Y = S'I_0 + SI_1$. Muxes are how the datapath chooses between sources (Unit 7).
+
+## Sequential logic: memory
+
+Combinational outputs depend only on current inputs; **sequential** circuits also depend on stored state.
+
+- **SR latch**: two cross-coupled NOR gates. S = 1 sets Q = 1, R = 1 resets, S = R = 0 holds, S = R = 1 is forbidden.
+- **Gated (clocked) latch**: only listens when the enable/clock is 1. A **D latch** removes the forbidden case: Q follows D while enabled. Latches are **level-sensitive**.
+- **Flip-flops** change only on a **clock edge** (edge-triggered), e.g. a master–slave pair of D latches.
+
+| Flip-flop | Next state |
+|---|---|
+| D | $Q^+ = D$ |
+| T | $Q^+ = T \oplus Q$ (toggle when T = 1) |
+| JK | 00 hold, 10 set, 01 reset, **11 toggle** |
+| SR | 00 hold, 10 set, 01 reset, 11 forbidden |
+
+**Preset / clear** inputs force Q to 1 or 0 regardless of the clock (asynchronous).
+
+## Registers and counters
+
+- A **register** is n D flip-flops sharing a clock, often with a load enable. The register file and pipeline registers are made of these.
+- A **shift register** passes each bit to its neighbour on every edge (serial ↔ parallel conversion; shift = ×2 or ÷2).
+- A **counter** steps through a sequence. **Ripple** (asynchronous) counters clock each flip-flop from the previous output, which is simple but slow. **Synchronous** counters share one clock. T flip-flops with T = 1 divide the clock frequency by 2 each.
+
+<Callout kind="key">Why this matters for Unit 7: the ALU is adders plus muxes, the register file is registers plus decoders and muxes, and every pipeline stage is separated by clocked registers. The slowest combinational path between registers sets the clock period.</Callout>

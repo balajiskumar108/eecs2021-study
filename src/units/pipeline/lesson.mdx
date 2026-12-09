@@ -1,0 +1,106 @@
+## Part 1 · The single-cycle datapath
+
+The datapath implements a core subset: `ld`, `sd`, `add`, `sub`, `and`, `or`, `beq`. Every instruction starts the same way:
+
+1. **Fetch**: read instruction memory at PC; compute PC + 4.
+2. **Decode / register read**: rs1 and rs2 are always in the same bit positions, so the register file can be read before decode finishes.
+
+Then by type:
+
+| Type | Path |
+|---|---|
+| R-type | ALU does rs1 op rs2 → write rd |
+| Load | ALU adds rs1 + sign-extended imm → read data memory → write rd |
+| Store | ALU adds rs1 + imm → write rs2 to data memory |
+| Branch | ALU subtracts rs1 − rs2 (Zero flag); a separate adder computes PC + offset (`imm << 1`); a **mux** picks the next PC |
+
+**Multiplexers** choose between sources: ALU input B (register or immediate), write-back data (ALU result or memory), next PC (PC + 4 or branch target).
+
+### Control
+
+The **main control unit** decodes the opcode into signals: `RegWrite`, `ALUSrc`, `MemRead`, `MemWrite`, `MemtoReg`, `Branch`, and a 2-bit `ALUOp`. A small **ALU control** combines ALUOp with funct7/funct3:
+
+| ALUOp | Meaning | ALU does |
+|---|---|---|
+| 00 | load/store | add |
+| 01 | beq | subtract |
+| 10 | R-type | look at funct7/funct3 (add, sub, and, or) |
+
+<Callout kind="warn">Slide 13's ALU control table uses 6-bit function codes (100000, 100010…) from the MIPS edition. RISC-V selects the operation using funct7 and funct3.</Callout>
+
+### Why single-cycle is slow
+
+The clock must fit the **slowest** instruction. With instruction memory 200 ps, register read 100, ALU 200, data memory 200, register write 100:
+
+| Instr | IF | Reg | ALU | Mem | WB | Total |
+|---|---|---|---|---|---|---|
+| ld | 200 | 100 | 200 | 200 | 100 | **800 ps** |
+| sd | 200 | 100 | 200 | 200 | | 700 |
+| R-type | 200 | 100 | 200 | | 100 | 600 |
+| beq | 200 | 100 | 200 | | | 500 |
+
+Every instruction takes 800 ps, which violates *make the common case fast*.
+
+## Part 2 · Pipelining
+
+Overlap instructions like laundry: while one is washing, the next is drying. Each instruction still takes the same time (**latency**), but more finish per second (**throughput**).
+
+Five stages, separated by **pipeline registers** IF/ID, ID/EX, EX/MEM, MEM/WB:
+
+| IF | ID | EX | MEM | WB |
+|---|---|---|---|---|
+| fetch | decode, read regs | ALU / address | data memory | write register |
+
+- n instructions take $n + (k - 1)$ cycles in a k-stage pipeline. 4 instructions: 8 cycles.
+- Ideal speedup ≈ number of stages (if stages are balanced). With the latencies above the clock is 200 ps, so the speedup is 800/200 = 4, not 5.
+- Control signals are generated in ID and travel down the pipeline registers with the instruction.
+
+<Callout kind="key">The RISC-V ISA is designed for pipelining: all instructions are 32 bits (fetch in one cycle), there are few regular formats (decode and read registers in one step), and memory is only touched by loads and stores (the MEM stage).</Callout>
+
+## Hazards
+
+**Structural**: two instructions need the same hardware in one cycle. Fixed by separate instruction and data memories (caches).
+
+**Data (RAW)**: an instruction needs a result that isn't written back yet.
+
+```asm
+add x1, x2, x3
+sub x4, x1, x5   # needs x1
+```
+
+- **Stall** (bubble): wait. Without forwarding the consumer waits until the producer's WB (the register file writes in the first half of the cycle, reads in the second), so **2 stalls** for back-to-back dependent instructions.
+- **Forwarding (bypassing)**: route the result from the EX/MEM or MEM/WB register straight to the ALU input. ALU → ALU dependencies need **no stall**.
+- **Load-use hazard**: a load's data isn't ready until after MEM, so a load followed immediately by a user still costs **1 stall** even with forwarding.
+- **Code scheduling**: reorder independent instructions to fill the slot after a load (13 → 11 cycles in the textbook example).
+
+**Forwarding conditions** (EX hazard has priority over MEM hazard):
+
+- EX hazard: `EX/MEM.RegWrite` and `EX/MEM.rd ≠ 0` and `EX/MEM.rd = ID/EX.rs1` → ForwardA = 10 (same for rs2 → ForwardB).
+- MEM hazard: `MEM/WB.RegWrite` and `MEM/WB.rd ≠ 0` and `MEM/WB.rd = ID/EX.rs1` and not an EX hazard → ForwardA = 01.
+- ForwardA/B = 00: use the register file value.
+
+**Slide exercise** (5 instructions): sequential 25 cycles, ideal pipeline 9, stalls only 15, with forwarding 11. Try it in the visualizer.
+
+**Control hazards**: a branch decides the next PC late.
+
+- **Stall** until the outcome is known (resolving in EX costs 2 bubbles).
+- **Resolve early**: move the comparison and target adder into ID → only 1 bubble.
+- **Predict**: *static* (always not taken, or backward-taken/forward-not-taken) or *dynamic*. A wrong guess **flushes** the wrongly fetched instructions.
+
+## Dynamic branch prediction
+
+A **branch history table (BHT)**, indexed by low PC bits, stores recent outcomes.
+
+- **1-bit**: predict what happened last time. Mispredicts **twice** per loop (at exit, and on re-entry).
+- **2-bit**: must be wrong twice in a row to change prediction (strong/weak taken/not-taken). Mispredicts **once** per loop.
+- A **branch target buffer (BTB)** caches the target address so a taken branch can redirect in IF.
+
+$$
+\text{CPI} = \text{CPI}_{base} + \text{branch fraction} \times \text{miss rate} \times \text{penalty}
+$$
+
+With CPI 1, 20% branches, 3-cycle penalty: always stalling gives 1.6; 90% accurate prediction gives 1.06 (1.51× faster).
+
+## Beyond one instruction per cycle
+
+**Multiple issue** (superscalar, or static VLIW) starts several instructions per cycle, so CPI drops below 1 (2-wide → 0.5, 4-wide → 0.25). Multicore runs separate threads. Both are limited by dependences and by **Amdahl's Law**.

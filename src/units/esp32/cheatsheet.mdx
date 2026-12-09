@@ -1,0 +1,15 @@
+## Unit 9 · ESP32-C3 (lab chip)
+
+**ISA:** RV32IMC (32-bit integer + multiply/divide + 16-bit compressed). **No FPU.**
+
+**Core:** 4-stage pipeline · up to 160 MHz (6.25 ns) · CoreMark 483.27 (3.02/MHz).
+
+**Memory:** 384 KB ROM · 400 KB SRAM (16 KB used as cache) · 8 KB RTC SRAM · flash up to 16 MB, mapped 8 MB I + 8 MB D in 64 KB pages.
+
+**Cache:** 16 KB, 8-way, 32 B blocks, read-only → 512 lines, 64 sets, **21 | 6 | 5**.
+
+**I/O:** 22 GPIO, UART, SPI, I2C, I2S, USB Serial/JTAG, ADC; 62 interrupt sources → 31 CPU interrupts.
+
+**Power:** active · modem-sleep · light-sleep · deep-sleep (~5 µA).
+
+**64 → 32-bit:** ld/sd → lw/sw; offsets ×8 → ×4.

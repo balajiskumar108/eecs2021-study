@@ -1,0 +1,26 @@
+## Unit 3 · RISC-V assembly
+
+| Type | 31 ………………………………………… 0 | Opcode |
+|---|---|---|
+| R | funct7(7) rs2(5) rs1(5) f3(3) rd(5) op(7) | 0110011 |
+| I | imm[11:0](12) rs1 f3 rd op | 0010011 ALU-imm · 0000011 load · 1100111 jalr |
+| S | imm[11:5] rs2 rs1 f3 imm[4:0] op | 0100011 |
+| B | imm[12\|10:5] rs2 rs1 f3 imm[4:1\|11] op | 1100011 |
+| U | imm[31:12](20) rd op | 0110111 lui · 0010111 auipc |
+| J | imm[20\|10:1\|11\|19:12] rd op | 1101111 |
+
+**funct3:** add/sub 000 · sll 001 · slt 010 · xor 100 · srl/sra 101 · or 110 · and 111. Loads/stores: b 000 · h 001 · w 010 · d 011. Branches: beq 000 · bne 001 · blt 100 · bge 101. **funct7:** sub/sra 0100000, else 0000000.
+
+**Registers:** x0 zero · x1 ra · x2 sp · t0–t2 x5–x7 · s0–s1 x8–x9 · a0–a7 x10–x17 · s2–s11 x18–x27 · t3–t6 x28–x31.
+
+**Memory:** byte addressed, little-endian, word = 4 B. `A[i]` at base + 4i. Imm 12-bit signed (−2048…2047), sign-extended.
+
+**Idioms:** `li` small = `addi rd, x0, k` · big = `lui` + `addi` (bump lui if bit 11 set) · `mv` = `addi rd, rs, 0` · `not` = `xori rd, rs, -1` · `j L` = `jal x0, L` · `ret` = `jalr x0, 0(ra)` · `slli k` = ×2ᵏ.
+
+**Reach:** B ±4 KB, J ±1 MB (bit 0 implicit). Far jump: `lui`/`auipc` + `jalr`.
+
+**Calls:** args a0–a7, result a0, `jal ra, f`. Callee saves s-regs (+ ra if non-leaf); stack grows down: `addi sp, sp, -N` … `addi sp, sp, N`.
+
+**ecall (a7):** 1 print int · 4 print string · 5 read int · 10 exit. Directives: `.data .text .word .asciz .globl .equ`.
+
+**Toolchain:** compiler → assembler → linker → loader.

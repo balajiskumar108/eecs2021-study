@@ -1,0 +1,57 @@
+## The one idea of the course
+
+> Computer organization explains how software becomes hardware behaviour.
+
+Every unit follows one program down a layer, and every design choice is judged by **performance**:
+
+$$
+\text{CPU time} = \text{Instruction count} \times \text{CPI} \times \text{Clock period}
+$$
+
+## Architecture vs organization
+
+| Architecture (what the machine does) | Organization (how it is built) |
+|---|---|
+| Visible to the programmer | Hidden beneath the ISA |
+| The ISA: RISC-V instructions, registers, data types, addressing modes, memory model | Pipeline depth, cache size and organization, number of functional units, control implementation |
+
+<Callout kind="key">Architecture is the **contract** between hardware and software. Organization is the set of design choices beneath that contract.</Callout>
+
+## Components of a computer
+
+- **Processor (CPU)**: the *datapath* performs operations on data; *control* directs the datapath, memory and I/O.
+- **Cache**: small, fast memory close to the CPU.
+- **Memory**: holds the instructions and data in use. Main memory (DRAM) is *volatile*; disk and flash are *non-volatile*.
+- **I/O**: user interface devices, storage, network.
+
+## Levels of program code
+
+1. **High-level language**: close to the problem; productive and portable.
+2. **Assembly language**: a textual form of machine instructions.
+3. **Machine code**: binary digits; encoded instructions and data.
+
+The compiler goes 1 → 2, the assembler 2 → 3. (Try the *Levels of program code* visualizer.)
+
+## Eight great ideas
+
+1. Use **abstraction** to simplify design
+2. Design for **Moore's Law**
+3. Make the **common case fast**
+4. Performance via **parallelism**
+5. Performance via **pipelining**
+6. Performance via **prediction**
+7. **Hierarchy** of memories
+8. Dependability via **redundancy** (RAID, voting systems)
+
+Seven of these come back later: pipelining, prediction and parallelism in Unit 7, the memory hierarchy in Unit 8, abstraction everywhere.
+
+## Technology and its limits
+
+- A **transistor** is a switch: ON ≈ 1, OFF ≈ 0. This is the link to binary.
+- **Moore's Law**: transistors per chip double about every two years. More transistors → more adders, bigger caches, more cores.
+- The **clock** ticks at a fixed rate: $\text{clock period} = 1/\text{clock frequency}$. At 3 GHz the period is 0.333 ns.
+- The slowest chain of transistors in a cycle sets the clock period.
+- **Power wall**: we can't dissipate more heat, so clock rates stopped rising and designs went parallel.
+- **Memory wall**: a faster clock is useless if data can't arrive in time, hence caches.
+
+<Callout kind="warn">Slide 24 says “Clock cycle = 1/(clock cycle)”. It should read clock cycle (period) = 1 / clock frequency.</Callout>

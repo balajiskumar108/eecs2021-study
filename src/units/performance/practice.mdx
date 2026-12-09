@@ -1,0 +1,36 @@
+## 1. Follow-up from the slides
+
+A program needs 2,000,000 cycles at 2 GHz. If the clock doubles to 4 GHz but the program needs 3,000,000 cycles, is it faster or slower?
+
+<Solution>Before: 2×10⁶ × 0.5 ns = 1 ms. After: 3×10⁶ × 0.25 ns = 0.75 ms. **Faster**, by 1/0.75 = 1.33×.</Solution>
+
+## 2. CPU time
+
+IC = 5×10⁹, CPI = 1.4, clock = 3.5 GHz. CPU time?
+
+<Solution>5×10⁹ × 1.4 / 3.5×10⁹ = **2 s**.</Solution>
+
+## 3. Instruction mix
+
+A program has 50% ALU (CPI 1), 20% loads (CPI 5), 10% stores (CPI 3), 20% branches (CPI 2). Find the average CPI. If loads are improved to CPI 2, what is the speedup?
+
+<Solution>CPI = 0.5 + 1.0 + 0.3 + 0.4 = **2.2**. New: 0.5 + 0.4 + 0.3 + 0.4 = 1.6. Same IC and clock, so speedup = 2.2 / 1.6 = **1.375**.</Solution>
+
+## 4. Which is faster?
+
+P1: 3 GHz, CPI 1.5. P2: 2.5 GHz, CPI 1.0. Same program and ISA.
+
+<Hint>Compare time per instruction = CPI / clock rate.</Hint>
+<Solution>P1: 1.5 / 3 GHz = 0.5 ns. P2: 1.0 / 2.5 GHz = 0.4 ns. **P2 is 1.25× faster**, despite the slower clock.</Solution>
+
+## 5. Compiler choice
+
+Compiler A: 1.0×10⁹ instructions, 1.1 s. Compiler B: 1.2×10⁹ instructions, 1.5 s. On a 1 GHz machine, find each CPI.
+
+<Solution>Cycles = time × rate. A: 1.1×10⁹ / 1.0×10⁹ = **CPI 1.1**. B: 1.5×10⁹ / 1.2×10⁹ = **CPI 1.25**.</Solution>
+
+## 6. Amdahl
+
+A program spends 80% of its time in multiplies. How much faster must multiply be to make the program 4× faster? 5× faster?
+
+<Solution>Time = 20 + 80/n. For 4×: 25 = 20 + 80/n → **n = 16**. For 5×: 20 = 20 + 80/n → impossible. The 20% that isn't multiply caps the speedup at 5×.</Solution>

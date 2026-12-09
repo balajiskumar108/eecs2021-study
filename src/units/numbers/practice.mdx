@@ -1,0 +1,46 @@
+## 1. Find the value of $583_8$
+
+<Hint>Check every digit first: which digits does base 8 allow?</Hint>
+<Solution>It isn't a valid octal number: octal digits are 0–7, and "8" is not one. (This was the slide's "your turn". If it had been $573_8$: 5·64 + 7·8 + 3 = 379.)</Solution>
+
+## 2. Convert 200 to binary, hex and octal
+
+<Hint>Repeated division by 2, then group the bits.</Hint>
+<Solution>200 = 128 + 64 + 8 → `11001000`₂. Group by 4: 1100 1000 = **C8**₁₆. Group by 3: 011 001 000 = **310**₈.</Solution>
+
+## 3. Binary subtraction
+
+Compute 1001 − 110, 1101 − 1011, 1111 − 11 and 10000 − 11.
+
+<Solution>9 − 6 = 3 → `11`. 13 − 11 = 2 → `10`. 15 − 3 = 12 → `1100`. 16 − 3 = 13 → `1101`.</Solution>
+
+## 4. Hex arithmetic
+
+Compute 36D − 205 and 21F − 1B3, and A5 + 78.
+
+<Solution>36D − 205 = **168**. 21F − 1B3: F − 3 = C; 1 − B borrows → 11 − B = 6; 1 − 1 = 0 → **6C**. A5 + 78: 5 + 8 = D; A + 7 = 17 = 11₁₆ → **11D**.</Solution>
+
+## 5. 8-bit 2's complement
+
+Write −45 in 8-bit 2's complement, then compute 20 − 45 using addition.
+
+<Hint>45 = 00101101.</Hint>
+<Solution>Invert 00101101 → 11010010, add 1 → **11010011**. 20 = 00010100. 00010100 + 11010011 = **11100111**. Top bit 1 → negative: invert and add 1 → 00011001 = 25, so the result is −25. ✓</Solution>
+
+## 6. Overflow
+
+In 4-bit 2's complement, which overflow: (a) 5 + 2, (b) 5 + 4, (c) −6 + −3, (d) 7 + −8?
+
+<Solution>Range is −8 to 7. (a) 7: fine. (b) 9: **overflow** (0101 + 0100 = 1001 = −7). (c) −9: **overflow**. (d) −1: fine; different signs can never overflow.</Solution>
+
+## 7. Shift-and-add
+
+Multiply 1011 × 101 in binary.
+
+<Solution>Multiplier 101 has 1s at positions 0 and 2: 1011 + 101100 = **110111** (11 × 5 = 55). ✓</Solution>
+
+## 8. Sign extension
+
+Sign-extend the 12-bit immediate `111111111000` to 32 bits. What value is it?
+
+<Solution>Copy the leading 1: `1111 1111 1111 1111 1111 1111 1111 1000` = 0xFFFFFFF8 = **−8**.</Solution>

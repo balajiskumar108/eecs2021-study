@@ -1,0 +1,82 @@
+## Why floating point?
+
+Integers are limited: a 32-bit int overflows (in Java, 2,000,000,000 + 2,000,000,000 prints −294,967,296) and has no fractions. Floating point stores numbers in **scientific notation in binary**: $\pm 1.f \times 2^{e}$.
+
+## Binary fractions
+
+Bits after the binary point have weights $2^{-1}, 2^{-2}, \dots$: $101.011_2 = 4 + 1 + 0.25 + 0.125 = 5.375$.
+
+To convert a decimal fraction, **multiply by 2 repeatedly** and take the integer bits top to bottom:
+0.1 → 0.2 (0), 0.4 (0), 0.8 (0), 1.6 (1), 1.2 (1), 0.4 (0) … so $0.1 = 0.0\overline{0011}_2$ **repeats forever**. A finite register must round it.
+
+## IEEE-754 formats
+
+| | Sign | Exponent | Fraction | Bias |
+|---|---|---|---|---|
+| Single (32-bit) | 1 | 8 | 23 | 127 |
+| Double (64-bit) | 1 | 11 | 52 | 1023 |
+
+$$
+\text{value} = (-1)^S \times (1.F)_2 \times 2^{E - \text{bias}}
+$$
+
+- **Normalized**: the leading 1 is implied (hidden bit), so 23 stored bits give 24 bits of precision.
+- **Biased exponent**: stored E = actual exponent + bias, so exponents compare like unsigned integers and no exponent sign bit is needed.
+
+## Special values
+
+| Exponent field | Fraction | Meaning |
+|---|---|---|
+| all 0s | 0 | ±0 (two zeros) |
+| all 0s | ≠ 0 | **denormal**: $(-1)^S \times 0.F \times 2^{1-\text{bias}}$ (tiny numbers) |
+| all 1s | 0 | ±∞ (overflow, divide by zero) |
+| all 1s | ≠ 0 | **NaN** (0/0, √−1). NaN == NaN is false |
+
+“All 1s” is 255 for single and **2047** for double. (Slides 13–14 repeat 255 in the double table; that's a typo.)
+
+## Converting by hand
+
+**Decimal → single**, −0.75:
+1. Sign: negative → S = 1.
+2. Binary: 0.75 = 0.11₂.
+3. Normalize: 1.1₂ × 2⁻¹.
+4. Exponent: −1 + 127 = 126 = `01111110`.
+5. Fraction: bits after the leading 1: `1000…0`.
+
+Result: `1 01111110 10000000000000000000000` = **0xBF400000**.
+
+**Single → decimal**, `0 10000010 0100…`: E = 130 → 130 − 127 = 3; value = 1.01₂ × 2³ = 1010₂ = **10**.
+
+## Rounding error
+
+Because 0.1, 0.2 and 0.3 aren't exact in binary, **0.1 + 0.2 = 0.30000000000000004**. Never compare floats with `==`; check whether the difference is tiny.
+
+## FP addition (why it's slow)
+
+1. **Align** exponents: shift the smaller number's significand right.
+2. **Add** (or subtract) the significands.
+3. **Normalize** the result (shift and adjust the exponent; check overflow/underflow).
+4. **Round** to the available bits (may need to normalize again).
+
+Decimal example: $9.999\times10^1 + 1.610\times10^{-1}$ → align: $0.016\times10^1$ → sum $10.015\times10^1$ → normalize $1.0015\times10^2$ → round to 4 digits $1.002\times10^2$.
+
+FP addition **can't be done in one cycle**, so FP instructions raise CPI. FP multiply: add the exponents (subtract one bias), multiply significands, normalize, round, and XOR the signs.
+
+## RISC-V FP
+
+- Separate registers **f0–f31** (f0 is *not* zero). Doubles on RV32 need the D extension's 64-bit f-registers.
+- Loads/stores: `flw fsw` (single), `fld fsd` (double).
+- Arithmetic: `fadd.s fsub.s fmul.s fdiv.s fsqrt.s` and `.d` versions.
+- Compare: `feq.s flt.s fle.s` write 0/1 to an **integer** register; then branch with `beq`/`bne`.
+- Move raw bits: `fmv.x.w` (float → int reg), `fmv.w.x` (int → float reg).
+
+```asm
+# float f2c(float fahr) { return (5.0/9.0) * (fahr - 32.0); }
+f2c: flw   f0, const5(x3)     # 5.0
+     flw   f1, const9(x3)     # 9.0
+     fdiv.s f0, f0, f1        # 5/9
+     flw   f1, const32(x3)    # 32.0
+     fsub.s f10, f10, f1      # fahr − 32
+     fmul.s f10, f0, f10
+     jalr  x0, 0(x1)
+```

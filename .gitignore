@@ -1,0 +1,8 @@
+node_modules
+dist
+*.local
+.DS_Store
+# Course slides belong to the instructor. Drop the PDFs in public/pdf/ to get working
+# slide links locally; they are not committed unless you remove this rule.
+public/pdf/*.pdf
+src/slides.json

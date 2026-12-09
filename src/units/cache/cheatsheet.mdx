@@ -1,0 +1,23 @@
+## Unit 8 · Memory and cache
+
+**Hierarchy:** registers → L1/L2 SRAM → DRAM → disk → remote. Faster/smaller/costlier at the top.
+
+**Locality:** temporal (reuse soon → LRU) · spatial (neighbours soon → blocks).
+
+**Line** = valid · tag · data. **Lines** = cache / block. **Sets** = lines / ways.
+
+| | Placement | Address |
+|---|---|---|
+| Direct | j mod lines | tag · line · offset |
+| k-way | j mod sets, any of k | tag · set · offset |
+| Fully | anywhere | tag · offset |
+
+**Offset** = log₂(block) · **index** = log₂(lines or sets) · **tag** = rest. 16-bit, 2 KB, 64 B DM → 5|5|6.
+
+**4 Cs:** compulsory · capacity · conflict · coherence. Associativity ↓ conflict; size ↓ capacity.
+
+**Replace:** LRU, FIFO, random. **Write:** through (+ buffer) · back (dirty bit) · write-allocate vs write-around.
+
+**AMAT = hit + miss rate × penalty.** 4 + 0.05×100 = 9 ns. Two levels: t₁ + m₁(t₂ + m₂ t_mem).
+
+**Slide trace** 2 lines LRU, 1 5 1 7 7 → M M H M H.

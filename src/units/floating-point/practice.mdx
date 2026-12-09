@@ -1,0 +1,47 @@
+## 1. Encode 0.125 in single precision
+
+<Solution>0.125 = 1.0 × 2⁻³. E = −3 + 127 = 124 = `01111100`. Fraction 0. → `0 01111100 000…0` = **0x3E000000**.</Solution>
+
+## 2. Encode −118.625 in single precision
+
+<Hint>118 = 1110110₂ and 0.625 = 0.101₂.</Hint>
+<Solution>118.625 = 1110110.101₂ = 1.110110101₂ × 2⁶. S = 1, E = 6 + 127 = 133 = `10000101`, F = `11011010100000000000000`. → `1 10000101 11011010100000000000000` = **0xC2ED4000**.</Solution>
+
+## 3. Decode 0x41200000
+
+<Solution>`0 10000010 01000000000000000000000`. E = 130 − 127 = 3. Value = 1.01₂ × 2³ = 1010₂ = **10.0**.</Solution>
+
+## 4. Decode 0xC0A00000
+
+<Solution>`1 10000001 0100…`. E = 129 − 127 = 2. 1.01₂ × 4 = 5 → **−5.0**.</Solution>
+
+## 5. Special values
+
+What do these single-precision patterns mean? (a) `0x00000000` (b) `0x80000000` (c) `0x7F800000` (d) `0x7FC00000` (e) `0x00000001`
+
+<Solution>(a) +0 (b) −0 (c) +∞ (d) NaN (exponent all 1s, fraction ≠ 0) (e) the smallest positive denormal, 2⁻¹⁴⁹.</Solution>
+
+## 6. Range
+
+What is the largest exponent field for a normal single-precision number, and what is the largest finite value approximately?
+
+<Solution>254 (255 is reserved). Actual exponent 254 − 127 = 127. Largest value ≈ (2 − 2⁻²³) × 2¹²⁷ ≈ **3.4 × 10³⁸**.</Solution>
+
+## 7. Add in binary FP
+
+Add 0.5 and −0.4375 using the four steps (4-bit significands).
+
+<Solution>0.5 = 1.000 × 2⁻¹; −0.4375 = −1.110 × 2⁻². Align: −0.111 × 2⁻¹. Add: 1.000 − 0.111 = 0.001 × 2⁻¹. Normalize: 1.000 × 2⁻⁴. No rounding needed: **0.0625**. ✓</Solution>
+
+## 8. FP branch
+
+Write RISC-V that jumps to `less` if f1 < f2.
+
+<Solution>
+
+```asm
+flt.s x5, f1, f2    # x5 = 1 if f1 < f2
+bne   x5, x0, less
+```
+
+</Solution>

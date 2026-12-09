@@ -1,0 +1,25 @@
+## Unit 5 · Floating point
+
+**Value** = (−1)ˢ × 1.F × 2^(E − bias)
+
+| | S | E | F | bias | E all 1s |
+|---|---|---|---|---|---|
+| single | 1 | 8 | 23 | 127 | 255 |
+| double | 1 | 11 | 52 | 1023 | 2047 |
+
+| E | F | meaning |
+|---|---|---|
+| 0 | 0 | ±0 |
+| 0 | ≠0 | denormal: 0.F × 2^(1 − bias) |
+| all 1s | 0 | ±∞ |
+| all 1s | ≠0 | NaN |
+
+**Encode:** sign → binary → normalize 1.xxx × 2ᵉ → E = e + bias → F = bits after the 1.
+
+**Fraction → binary:** multiply by 2, take integer bits top-down. 0.1 repeats (0.0001100110011…).
+
+**Add:** align → add → normalize → round. Multi-cycle. **Multiply:** add exponents − bias, multiply significands, XOR signs.
+
+**Known patterns:** 1.0 = 0x3F800000 · −0.75 = 0xBF400000 · 0.1 ≈ 0x3DCCCCCD · +∞ = 0x7F800000.
+
+**RISC-V:** f0–f31 · flw/fsw/fld/fsd · fadd.s/fsub.s/fmul.s/fdiv.s/fsqrt.s · feq.s/flt.s/fle.s → int reg 0/1 · fmv.x.w / fmv.w.x.

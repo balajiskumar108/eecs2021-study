@@ -1,0 +1,21 @@
+## Unit 4 · Performance
+
+**Performance = 1 / time.** X is n× faster than Y: n = Time_Y / Time_X.
+
+**CPU time = IC × CPI × period = IC × CPI / rate.** Cycles = IC × CPI. Period = 1 / rate.
+
+| Factor | Affected by |
+|---|---|
+| IC | algorithm, language, compiler, ISA |
+| CPI | organization, instruction mix |
+| Clock | technology, organization (critical path) |
+
+**Average CPI** = Σ CPIᵢ × (ICᵢ / IC). 70%×1 + 30%×3 = 1.6.
+
+**Amdahl:** speedup = 1 / ((1 − p) + p/n). Max = 1/(1 − p).
+
+**Branch CPI:** CPI = base + branch% × miss rate × penalty.
+
+**Units:** 1 ns = 10⁻⁹ s, 1 ps = 10⁻¹² s; 1 GHz ↔ 1 ns.
+
+**Response time** = one task; **throughput** = tasks / time.

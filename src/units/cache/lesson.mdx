@@ -1,0 +1,83 @@
+## The memory hierarchy
+
+Fast memory is small and expensive; big memory is slow and cheap. Arrange them in levels so the CPU *usually* finds data in the fast one:
+
+| Level | Technology | Speed | Size |
+|---|---|---|---|
+| Registers | flip-flops | under 1 ns | ~32 words |
+| L1 / L2 cache | SRAM | ~1–10 ns | KB–MB |
+| Main memory | DRAM | ~50–100 ns | GB |
+| Disk / SSD | magnetic / flash | µs–ms | TB |
+| Remote storage | network | ms+ | unlimited |
+
+This is how organization beats the **memory wall** from Unit 1.
+
+## Locality
+
+- **Temporal**: something used recently will likely be used again soon (loop counters, hot functions). → keep recently used data; evict the **least recently used**.
+- **Spatial**: things near a recent access will likely be used soon (arrays, sequential code). → move whole **blocks**, not single words.
+
+## Hits and misses
+
+- **Hit**: data is in the cache. **Miss**: fetch the block from the next level, put it in the cache (maybe evicting another), then deliver.
+- **Hit rate** = hits / accesses; **miss rate** = 1 − hit rate.
+- Each cache line holds **valid bit · tag · data block**. The tag says which memory block is in the line.
+
+## Mapping functions
+
+Split the address into fields. With block size $2^w$ and $2^r$ lines/sets:
+
+| Mapping | Where can block j go? | Address fields |
+|---|---|---|
+| **Direct mapped** | exactly one line: $j \bmod m$ | tag · line (r) · word (w) |
+| **Set associative** (k-way) | any of the k lines in set $j \bmod (\text{number of sets})$ | tag · set · word |
+| **Fully associative** | any line (compare every tag) | tag · word |
+
+- Lines = cache size / block size. Sets = lines / ways. Offset bits = log₂(block size). Index bits = log₂(lines or sets). Tag = the rest.
+- **Example**: 16-bit addresses, 2 KB direct-mapped, 64 B blocks → 32 lines → **5 tag | 5 line | 6 word**.
+- **Example**: 24-bit addresses, 64 KB cache, 4 B blocks → 16K lines → 8 tag | 14 line | 2 word.
+
+<Callout kind="key">Direct mapped is cheapest (one comparator) but suffers conflict misses when two hot blocks share a line. Higher associativity cuts conflicts at the cost of more comparators and a slower hit. Fully associative is the extreme.</Callout>
+
+## The slide trace
+
+A 2-line cache with LRU, loads from addresses 1, 5, 1, 7, 7:
+
+| Access | Result | Cache after | Why |
+|---|---|---|---|
+| 1 | miss | 1 | empty |
+| 5 | miss | 1, 5 | |
+| 1 | **hit** | 1, 5 | 5 becomes LRU |
+| 7 | miss | 1, 7 | evicts 5 (LRU) |
+| 7 | **hit** | 1, 7 | |
+
+3 misses, 2 hits. Step through it in the visualizer.
+
+## Types of misses (the 4 Cs)
+
+- **Compulsory** (cold): first access to a block; happens however big the cache is.
+- **Capacity**: the program's working set doesn't fit; a bigger cache helps.
+- **Conflict**: too many blocks map to the same set; more associativity helps.
+- **Coherence**: another processor's write invalidated the block (multicore).
+
+## Replacement policies
+
+Only needed when there is a choice (associative caches): **LRU** (best, needs bookkeeping), FIFO, LFU, random.
+
+## Write policies
+
+- **Write-through**: write to cache *and* memory every time; simple, consistent, slow → use a **write buffer**.
+- **Write-back**: write only to the cache, mark it **dirty**; write the block to memory when it's evicted. Less traffic.
+- On a write miss: **write-allocate** (fetch the block, then write) or **write-around / no-write-allocate** (write straight to memory, skip the cache).
+
+## Average memory access time
+
+$$
+\text{AMAT} = \text{hit time} + \text{miss rate} \times \text{miss penalty}
+$$
+
+4 ns hit, 5% misses, 100 ns penalty → 4 + 5 = **9 ns**. A 2-way cache with 5 ns hit and 3% misses → 5 + 3 = **8 ns**: a slower hit can still win.
+
+Multi-level: $\text{AMAT} = t_{L1} + m_{L1}(t_{L2} + m_{L2} \times t_{mem})$.
+
+The slides also show **EMAT** (effective memory access time), the same idea weighted by hit ratio: $h \cdot t_{cache} + (1 - h)\, t_{miss}$. Check which convention the question uses: some count the miss time as *penalty only*, others as *cache check + memory*.

@@ -1,0 +1,22 @@
+## Unit 6 · Digital logic
+
+**Gates:** NOT X' · AND XY · OR X+Y · NAND/NOR (universal) · XOR (differ) · XNOR (equal).
+
+**Laws:** X+0=X, X·1=X · X+1=1, X·0=0 · X+X=X · X+X'=1, XX'=0 · **De Morgan** (XY)'=X'+Y', (X+Y)'=X'Y' · **Absorption** X+XY=X, X(X+Y)=X · **Uniting** XY+XY'=X · X+X'Y=X+Y · **Consensus** XY+X'Z+YZ = XY+X'Z · **Duality** swap +/· and 0/1.
+
+**Full adder:** S = A⊕B⊕Cin; Cout = AB + Cin(A⊕B) = AB + AC + BC.
+
+**Adder/subtractor:** B ⊕ SUB, Cin = SUB. Overflow = C_in(MSB) ⊕ C_out(MSB).
+
+**Decoder:** n → 2ⁿ, one-hot. **Mux:** 2ˢ inputs, s selects; 2:1 Y = S'I₀ + SI₁.
+
+**Latch** = level-sensitive. **Flip-flop** = edge-triggered.
+
+| | 00 | 01 | 10 | 11 |
+|---|---|---|---|---|
+| SR | hold | reset | set | ✗ |
+| JK | hold | reset | set | toggle |
+
+**D:** Q⁺ = D. **T:** Q⁺ = T⊕Q. Preset/clear: asynchronous force to 1/0.
+
+**Register** = n D-FFs + shared clock (+ load). **Shift register**, **counters** (ripple = async, synchronous = one clock). T-FF chain divides clock by 2 per stage.

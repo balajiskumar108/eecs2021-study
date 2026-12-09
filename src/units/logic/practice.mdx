@@ -1,0 +1,46 @@
+## 1. Simplify $F = XY + XY' + X'Y$
+
+<Solution>$XY + XY' = X$ (uniting). $X + X'Y = X + Y$ (absorption variant: $X + X'Y = (X + X')(X + Y)$). **F = X + Y**.</Solution>
+
+## 2. Apply De Morgan
+
+Write $(A'B + C)'$ without any complement over a group.
+
+<Solution>$(A'B)' \cdot C' = (A + B')C'$.</Solution>
+
+## 3. Prove the consensus theorem
+
+Show $XY + X'Z + YZ = XY + X'Z$.
+
+<Solution>$YZ = YZ(X + X') = XYZ + X'YZ$. Then $XY + XYZ = XY$ and $X'Z + X'YZ = X'Z$ (absorption), leaving $XY + X'Z$.</Solution>
+
+## 4. Truth table to expression
+
+F(A, B, C) is 1 for rows 3, 5, 6, 7 (ABC as a binary number). Write F and simplify. What is this circuit?
+
+<Hint>Rows 3, 5, 6, 7 are 011, 101, 110, 111.</Hint>
+<Solution>$F = A'BC + AB'C + ABC' + ABC = AB + AC + BC$. It's the **majority** function, which is exactly the carry-out of a full adder.</Solution>
+
+## 5. 4-bit subtract
+
+Trace the adder/subtractor for 6 − 7 in 4 bits.
+
+<Solution>B = 0111 → XOR with 1 → 1000; carry-in 1. 0110 + 1000 + 1 = **1111** = −1. Carry out 0. No overflow (carry into bit 3 = 0, carry out = 0).</Solution>
+
+## 6. Mux and decoder sizes
+
+How many select lines does a 16-to-1 mux need? How many outputs does a 5-input decoder have?
+
+<Solution>log₂16 = **4** select lines. 2⁵ = **32** outputs.</Solution>
+
+## 7. JK sequence
+
+A JK flip-flop starts at Q = 0. Inputs (J, K) at successive edges: 10, 11, 11, 00, 01, 11. Give Q after each edge.
+
+<Solution>10 set → 1; 11 toggle → 0; 11 toggle → 1; 00 hold → 1; 01 reset → 0; 11 toggle → **1**. Sequence 1, 0, 1, 1, 0, 1.</Solution>
+
+## 8. Latch vs flip-flop
+
+Why can't a pipeline register be built from transparent D latches alone?
+
+<Solution>A latch is transparent the whole time the clock is high, so a value could race through several stages in one cycle. An edge-triggered flip-flop samples once per edge, so each stage advances exactly one step per cycle.</Solution>
