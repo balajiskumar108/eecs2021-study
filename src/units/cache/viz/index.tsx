@@ -104,7 +104,7 @@ function Split() {
     <div>
       <div className="controls">
         <label>Address bits<input type="number" value={addrBits} onChange={(e) => setAddrBits(+e.target.value)} style={{ width: '5rem' }} /></label>
-        <label>Cache size (KB)<select value={cacheKB} onChange={(e) => setCacheKB(+e.target.value)}>{[0.5, 1, 2, 4, 8, 16, 32, 64].map((n) => <option key={n}>{n}</option>)}</select></label>
+        <label>Cache size (KB)<select value={cacheKB} onChange={(e) => setCacheKB(+e.target.value)}>{[0.25, 0.5, 1, 2, 4, 8, 16, 32, 64].map((n) => <option key={n}>{n}</option>)}</select></label>
         <label>Block (bytes)<select value={blockB} onChange={(e) => setBlockB(+e.target.value)}>{[4, 8, 16, 32, 64, 128].map((n) => <option key={n}>{n}</option>)}</select></label>
         <label>Ways<select value={ways} onChange={(e) => setWays(+e.target.value)}>{[1, 2, 4, 8, 16].map((n) => <option key={n}>{n}</option>)}</select></label>
       </div>
